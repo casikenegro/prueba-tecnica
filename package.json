@@ -1,0 +1,35 @@
+{
+  "name": "ai-promo-and-telegram-support-bot",
+  "version": "1.0.0",
+  "description": "Generación automatizada de imágenes promocionales (1:1, 16:9, 9:16) y bot de soporte en Telegram con contexto web, tool calling y MCP usando Gemini y Node.js.",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "generate:images": "tsx src/cli/generate-images.ts",
+    "bot": "tsx src/cli/run-bot.ts",
+    "bot:prod": "node dist/src/cli/run-bot.js",
+    "agent:cli": "tsx src/cli/test-agent.ts",
+    "mcp": "tsx src/mcp/web-context-server.ts",
+    "webhook:set": "tsx src/cli/set-webhook.ts"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.12.1",
+    "cheerio": "^1.0.0",
+    "dotenv": "^16.5.0",
+    "grammy": "^1.36.1",
+    "zod": "^3.25.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "tsx": "^4.19.4",
+    "typescript": "^5.8.3",
+    "vitest": "^3.1.4"
+  }
+}
