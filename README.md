@@ -39,6 +39,8 @@ Solución en **TypeScript / Node.js** con cliente REST nativo para la **Gemini D
 
 ## Requisitos e instalación
 
+Las decisiones técnicas, los pasos de cada flujo y sus mejoras pendientes están documentados en los [RFC del proyecto](docs/rfc/README.md).
+
 - **Node.js >= 20**
 - Una API Key de **Google AI Studio (Gemini)**: `GEMINI_API_KEY`
 - Un token de bot de Telegram obtenido con `@BotFather`: `TELEGRAM_BOT_TOKEN`

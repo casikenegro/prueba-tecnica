@@ -1,0 +1,30 @@
+# RFC-003 — Despliegue del webhook en Vercel
+
+**Estado:** Configuración implementada, despliegue pendiente
+
+**Fecha:** 2026-12-10
+
+## Contexto y decisión
+
+La demo local funciona por polling. El despliegue en Vercel usa un webhook para que Telegram entregue actualizaciones a una función HTTP sin depender de una terminal abierta.
+
+## Implementación
+
+1. [api/health.ts](../../api/health.ts) sirve como comprobación de disponibilidad.
+2. [api/telegram.ts](../../api/telegram.ts) recibe las actualizaciones mediante grammY y puede validar el secreto del webhook.
+3. [vercel.json](../../vercel.json) configura las funciones y sus tiempos máximos de ejecución.
+4. [set-webhook.ts](../../src/cli/set-webhook.ts) registra o elimina el webhook desde la terminal.
+
+## Pasos y criterios de aceptación
+
+1. Importa el repositorio en Vercel. Usa la carpeta que contiene `package.json` y `vercel.json` como raíz.
+2. Configura en Vercel `GEMINI_API_KEY`, `TELEGRAM_BOT_TOKEN`, `TARGET_WEB_URL` y `TELEGRAM_WEBHOOK_SECRET`. Guarda el mismo secreto en el `.env` local para registrar el webhook.
+3. Despliega, comprueba `GET /api/health` y detén el proceso local de polling.
+4. Ejecuta `npm run webhook:set -- https://tu-app.vercel.app/api/telegram` y repite en Telegram las preguntas del [RFC-002](RFC-002-bot-telegram.md).
+5. Para volver a polling, elimina el webhook con `npm run webhook:set -- --delete` y arranca `npm run bot`.
+
+## Posibles mejoras
+
+- Persistir el historial antes de depender de él en producción. La memoria actual sólo dura lo que viva la instancia y no se comparte entre instancias de Vercel.
+- Deduplicar actualizaciones por `update_id` y añadir registros que permitan rastrear una respuesta sin almacenar mensajes ni tokens.
+- Incorporar una prueba automatizada del webhook y verificar la recuperación tras un reinicio o un nuevo despliegue.
