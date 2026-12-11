@@ -14,6 +14,7 @@ La demo local funciona por polling. El despliegue en Vercel usa un webhook para 
 2. [api/telegram.ts](../../api/telegram.ts) recibe las actualizaciones mediante grammY y puede validar el secreto del webhook.
 3. [vercel.json](../../vercel.json) configura las funciones y sus tiempos máximos de ejecución.
 4. [set-webhook.ts](../../src/cli/set-webhook.ts) registra o elimina el webhook desde la terminal.
+5. El preset `Other` publica [public/](../../public/index.html) como salida estática. Las rutas de servidor se despliegan desde `api/`.
 
 ## Pasos y criterios de aceptación
 
