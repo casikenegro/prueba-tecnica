@@ -22,8 +22,12 @@ El reto requiere generar por API tres piezas de una marca ficticia. Se eligió F
 3. Ejecuta `npm run generate:images` y revisa `output/promo/manifest.json`.
 4. Abre las tres imágenes. La prueba real produjo [1:1 a 1024 × 1024](../../output/promo-flux-prueba/bruma-cafe-1x1-feed.jpg), [16:9 a 1024 × 576](../../output/promo/bruma-cafe-16x9-banner.jpg) y [9:16 a 576 × 1024](../../output/promo/bruma-cafe-9x16-story.jpg) en ejecuciones separadas. Se observaron rechazos HTTP 400 intermitentes y su causa exacta quedó sin confirmar.
 
+## Correcciones aplicadas
+
+- El cliente hace hasta tres intentos dentro del mismo límite de 90 segundos ante HTTP 408, 429, 500, 502, 503 y 504. Usa una espera breve y respeta un `Retry-After` numérico de hasta 5 segundos. Si el proveedor pide más tiempo, devuelve el error.
+- Los fallos incluyen los códigos numéricos de Cloudflare y el identificador CF-Ray cuando están disponibles. Los HTTP 400 se reportan sin reintento automático. La causa del fallo intermitente observado sigue sin confirmarse.
+
 ## Posibles mejoras
 
-- Registrar el código de error del proveedor sin incluir credenciales. Reintentar con espera limitada solo ante errores transitorios identificados.
 - Permitir reanudar una campaña y combinar los resultados por formato para que un reintento conserve el historial del manifiesto.
 - Añadir pruebas para imágenes de proporción incorrecta, respuestas sin imagen y fallos parciales de una campaña.

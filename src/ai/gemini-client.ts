@@ -43,6 +43,7 @@ export interface GenerateChatInput {
   tools?: GeminiFunctionDeclaration[];
   temperature?: number;
   maxOutputTokens?: number;
+  signal?: AbortSignal;
 }
 
 export interface GenerateChatResult {
@@ -149,6 +150,7 @@ export class GeminiClient {
       const maxAttempts = 2;
 
       for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+        input.signal?.throwIfAborted();
         const body: Record<string, unknown> = {
           system_instruction: {
             parts: [{ text: input.systemInstruction }],
@@ -173,8 +175,10 @@ export class GeminiClient {
               'x-goog-api-key': this.apiKey,
             },
             body: JSON.stringify(body),
+            signal: input.signal,
           });
         } catch (err) {
+          input.signal?.throwIfAborted();
           lastError = this.wrapNetworkError(err, modelName);
           if (attempt < maxAttempts) {
             await this.sleepImpl(1000 * attempt);
@@ -474,7 +478,8 @@ export class GeminiClient {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), this.timeoutMs);
     try {
-      return await this.fetchImpl(url, { ...init, signal: controller.signal });
+      const signal = init.signal ? AbortSignal.any([init.signal, controller.signal]) : controller.signal;
+      return await this.fetchImpl(url, { ...init, signal });
     } finally {
       clearTimeout(timer);
     }

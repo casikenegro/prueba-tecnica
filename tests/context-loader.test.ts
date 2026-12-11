@@ -37,6 +37,20 @@ const SAMPLE_WIKI_HTML = `
 `;
 
 describe('WebContextLoader & HTML cleaner', () => {
+  it('comparte una descarga concurrente y permite reintentar tras un fallo', async () => {
+    const request = vi.fn<typeof fetch>()
+      .mockResolvedValueOnce(new Response('', { status: 503 }))
+      .mockResolvedValueOnce(new Response(SAMPLE_WIKI_HTML));
+    const loader = new WebContextLoader({ defaultUrl: 'https://example.org', fetchImpl: request });
+    const failures = await Promise.allSettled([loader.load(), loader.load()]);
+    expect(failures.map(result => result.status)).toEqual(['rejected', 'rejected']);
+    expect(request).toHaveBeenCalledTimes(1);
+    const [first, second] = await Promise.all([loader.load(), loader.load()]);
+    expect(first).toBe(second);
+    expect(await loader.load()).toBe(first);
+    expect(request).toHaveBeenCalledTimes(2);
+  });
+
   it('limpia ruido HTML, citas numéricas y omite secciones de referencias', () => {
     const doc = extractWebDocumentFromHtml(
       SAMPLE_WIKI_HTML,

@@ -82,7 +82,7 @@ export function createTelegramBot(deps: CreateTelegramBotDeps): Bot {
 
   bot.command('start', async (ctx) => {
     const userId = String(ctx.chat.id);
-    const activeUrl = sessionStore.getSourceUrl(userId) ?? botConfig.targetWebUrl;
+    const activeUrl = (await sessionStore.getSourceUrl(userId)) ?? botConfig.targetWebUrl;
     await ctx.reply(
       [
         '¡Hola! Soy un asistente de soporte basado exclusivamente en contexto web.',
@@ -117,7 +117,7 @@ export function createTelegramBot(deps: CreateTelegramBotDeps): Bot {
 
   bot.command('reset', async (ctx) => {
     const userId = String(ctx.chat.id);
-    sessionStore.clear(userId);
+    await sessionStore.clear(userId);
     await ctx.reply('Historial de conversación reiniciado. ¿Qué deseas consultar ahora?');
   });
 
@@ -139,7 +139,7 @@ export function createTelegramBot(deps: CreateTelegramBotDeps): Bot {
       try {
         await ctx.replyWithChatAction('typing');
         const summary = await webLoader.listSections(validatedUrl);
-        sessionStore.setSourceUrl(userId, validatedUrl);
+        await sessionStore.setSourceUrl(userId, validatedUrl);
         await ctx.reply(
           [
             `Fuente actualizada para tu chat:`,
@@ -160,7 +160,7 @@ export function createTelegramBot(deps: CreateTelegramBotDeps): Bot {
     }
 
     try {
-      const activeUrl = sessionStore.getSourceUrl(userId) ?? botConfig.targetWebUrl;
+      const activeUrl = (await sessionStore.getSourceUrl(userId)) ?? botConfig.targetWebUrl;
       await ctx.replyWithChatAction('typing');
       const summary = await webLoader.listSections(activeUrl);
       const topSections = summary.sections
@@ -195,10 +195,9 @@ export function createTelegramBot(deps: CreateTelegramBotDeps): Bot {
     if (!question || question.startsWith('/')) return;
 
     const userId = String(ctx.chat.id);
-    const activeUrl = sessionStore.getSourceUrl(userId) ?? botConfig.targetWebUrl;
-    const history = sessionStore.getHistory(userId);
-
     try {
+      const { history, sourceUrl } = await sessionStore.getConversation(userId);
+      const activeUrl = sourceUrl ?? botConfig.targetWebUrl;
       await ctx.replyWithChatAction('typing');
       const result = await agent.answer({
         question,
@@ -206,7 +205,7 @@ export function createTelegramBot(deps: CreateTelegramBotDeps): Bot {
         sourceUrl: activeUrl,
       });
 
-      sessionStore.appendTurn(userId, question, result.reply);
+      await sessionStore.appendTurn(userId, question, result.reply);
 
       const chunks = splitTelegramMessage(result.reply);
       for (const chunk of chunks) {

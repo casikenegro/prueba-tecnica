@@ -1,7 +1,7 @@
 import { webhookCallback } from 'grammy';
 import { GeminiClient } from '../src/ai/gemini-client.js';
 import { SupportAgent } from '../src/ai/support-agent.js';
-import { InMemorySessionStore } from '../src/bot/session-store.js';
+import { RedisSessionStore } from '../src/bot/redis-session-store.js';
 import { createTelegramBot } from '../src/bot/telegram-bot.js';
 import { getBotConfig, getGeminiConfig } from '../src/config/env.js';
 import { WebContextLoader } from '../src/web/context-loader.js';
@@ -14,16 +14,20 @@ function getWebhookHandler(): (request: Request) => Promise<Response> {
   const geminiConfig = getGeminiConfig();
   const botConfig = getBotConfig();
 
-  const gemini = new GeminiClient(geminiConfig);
+  const redisUrl = process.env.UPSTASH_REDIS_REST_URL?.trim();
+  const redisToken = process.env.UPSTASH_REDIS_REST_TOKEN?.trim();
+  if (!redisUrl || !redisToken) throw new Error('Configura UPSTASH_REDIS_REST_URL y UPSTASH_REDIS_REST_TOKEN.');
+
+  const gemini = new GeminiClient({ ...geminiConfig, timeoutMs: Math.min(geminiConfig.timeoutMs, 12_000) });
   const webLoader = new WebContextLoader({
     defaultUrl: botConfig.targetWebUrl,
     cacheTtlMs: botConfig.webCacheTtlMs,
+    timeoutMs: 8_000,
   });
-  const agent = new SupportAgent(gemini, webLoader);
-  const sessionStore = new InMemorySessionStore({
-    maxTurns: botConfig.historyMaxTurns,
-    ttlMs: botConfig.historyTtlMs,
-  });
+  const agent = new SupportAgent(gemini, webLoader, 38_000);
+  const sessionStore = new RedisSessionStore(
+    redisUrl, redisToken, botConfig.telegramBotToken.split(':')[0]!, botConfig.historyTtlMs, botConfig.historyMaxTurns,
+  );
 
   const bot = createTelegramBot({
     botConfig,
@@ -49,7 +53,7 @@ export async function POST(request: Request): Promise<Response> {
     return Response.json(
       {
         ok: false,
-        error: err instanceof Error ? err.message : 'Internal server error',
+        error: 'Internal server error',
       },
       { status: 500 },
     );

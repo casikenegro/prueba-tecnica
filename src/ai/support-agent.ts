@@ -91,6 +91,7 @@ export class SupportAgent {
   constructor(
     gemini: Pick<GeminiClient, 'generateChat'>,
     webLoader: WebContextLoader,
+    private readonly answerTimeoutMs?: number,
   ) {
     this.gemini = gemini;
     this.webLoader = webLoader;
@@ -101,6 +102,7 @@ export class SupportAgent {
     history: ChatTurn[];
     sourceUrl?: string;
   }): Promise<SupportAnswer> {
+    const signal = this.answerTimeoutMs ? AbortSignal.timeout(this.answerTimeoutMs) : undefined;
     const sourceUrl = params.sourceUrl?.trim() || this.webLoader.getDefaultUrl();
     const overview = await this.webLoader.getOverview(sourceUrl);
     const systemInstruction = buildSupportSystemPrompt(overview);
@@ -125,6 +127,7 @@ export class SupportAgent {
         contents: [...contents],
         tools: WEB_CONTEXT_TOOL_DECLARATIONS,
         temperature: 0.1,
+        signal,
       });
       lastModel = response.model;
 
@@ -169,6 +172,7 @@ export class SupportAgent {
       systemInstruction,
       contents,
       temperature: 0.1,
+      signal,
     });
 
     return {

@@ -8,11 +8,12 @@ export interface UserSession {
 }
 
 export interface SessionStore {
-  getHistory(userId: string): ChatTurn[];
-  appendTurn(userId: string, userText: string, modelText: string): void;
-  getSourceUrl(userId: string): string | undefined;
-  setSourceUrl(userId: string, url: string): void;
-  clear(userId: string): void;
+  getConversation(userId: string): { history: ChatTurn[]; sourceUrl?: string } | Promise<{ history: ChatTurn[]; sourceUrl?: string }>;
+  getHistory(userId: string): ChatTurn[] | Promise<ChatTurn[]>;
+  appendTurn(userId: string, userText: string, modelText: string): void | Promise<void>;
+  getSourceUrl(userId: string): string | undefined | Promise<string | undefined>;
+  setSourceUrl(userId: string, url: string): void | Promise<void>;
+  clear(userId: string): void | Promise<void>;
 }
 
 export interface InMemorySessionStoreOptions {
@@ -30,6 +31,7 @@ export class InMemorySessionStore implements SessionStore {
   private readonly maxMessages: number;
   private readonly ttlMs: number;
   private readonly nowImpl: () => number;
+  private nextSweep = 0;
 
   constructor(options: InMemorySessionStoreOptions = {}) {
     const maxTurns = Math.max(1, options.maxTurns ?? 12);
@@ -39,18 +41,29 @@ export class InMemorySessionStore implements SessionStore {
   }
 
   private getActiveSession(userId: string): UserSession | undefined {
+    const now = this.nowImpl();
+    if (now >= this.nextSweep) {
+      for (const [id, session] of this.sessions) {
+        if (now - session.updatedAt >= this.ttlMs) this.sessions.delete(id);
+      }
+      this.nextSweep = now + Math.min(this.ttlMs, 60_000);
+    }
     const existing = this.sessions.get(userId);
     if (!existing) return undefined;
-    if (this.nowImpl() - existing.updatedAt > this.ttlMs) {
+    if (now - existing.updatedAt >= this.ttlMs) {
       this.sessions.delete(userId);
       return undefined;
     }
     return existing;
   }
 
-  getHistory(userId: string): ChatTurn[] {
+  getConversation(userId: string): { history: ChatTurn[]; sourceUrl?: string } {
     const session = this.getActiveSession(userId);
-    return session ? [...session.history] : [];
+    return { history: session ? [...session.history] : [], sourceUrl: session?.sourceUrl };
+  }
+
+  getHistory(userId: string): ChatTurn[] {
+    return this.getConversation(userId).history;
   }
 
   appendTurn(userId: string, userText: string, modelText: string): void {

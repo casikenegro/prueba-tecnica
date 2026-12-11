@@ -23,8 +23,13 @@ El bot debe responder preguntas de seguimiento y limitar sus afirmaciones a una 
 3. Abre el bot y envía `/start`. Pregunta «¿Quién acuñó el término inteligencia artificial según la página?», después «¿Y en qué año?» y finalmente «¿Cuánto cuesta un café espresso hoy en Caracas?».
 4. En la prueba en vivo, el bot citó la sección Denominación, retomó el hilo con 1956 e indicó que el precio del café no estaba en la fuente. El aislamiento entre sesiones tiene cobertura unitaria y queda pendiente una comprobación en vivo con dos cuentas.
 
+## Correcciones aplicadas
+
+- Las solicitudes concurrentes de la misma fuente comparten la descarga y extracción dentro de una instancia. El TTL empieza cuando el documento está listo y un fallo libera la solicitud pendiente para permitir un nuevo intento.
+- En polling, el almacén local elimina sesiones vencidas de forma periódica al procesar actividad, con un intervalo máximo de un minuto entre barridos mientras recibe solicitudes. El acceso a una sesión también verifica su vencimiento.
+- En Vercel, Redis conserva historial y fuente por conversación entre reinicios e instancias. La lectura de un mensaje obtiene ambos en una sola consulta. El [RFC-003](RFC-003-despliegue-vercel.md) explica la configuración.
+
 ## Posibles mejoras
 
-- Guardar el historial en un almacén con TTL si el bot necesita sobrevivir a reinicios o ejecutarse en varias instancias.
 - Añadir un conjunto de preguntas de evaluación con respuestas esperadas, citas verificables y casos de ausencia de evidencia.
 - Añadir límites por usuario y controlar las fuentes configurables antes de habilitar el bot a un público amplio.

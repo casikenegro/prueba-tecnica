@@ -129,7 +129,7 @@ Expone las herramientas `list_source_sections`, `search_web_context` y `read_sec
 
 ### Opción A: Vercel (Serverless Webhook)
 
-1. Importa el repositorio en Vercel con el preset **Other**. Usa como raíz el directorio que contiene `package.json` y `vercel.json`. Configura `GEMINI_API_KEY`, `TELEGRAM_BOT_TOKEN`, `TARGET_WEB_URL` y `TELEGRAM_WEBHOOK_SECRET` para proteger el webhook. Los valores de Cloudflare solo se usan en el CLI de imágenes.
+1. Importa el repositorio en Vercel con el preset **Other**. Usa como raíz el directorio que contiene `package.json` y `vercel.json`. Configura `GEMINI_API_KEY`, `TELEGRAM_BOT_TOKEN`, `TARGET_WEB_URL`, `TELEGRAM_WEBHOOK_SECRET`, `UPSTASH_REDIS_REST_URL` y `UPSTASH_REDIS_REST_TOKEN`. Redis conserva las conversaciones del webhook entre instancias. Los valores de Cloudflare solo se usan en el CLI de imágenes.
 2. Verifica salud en `GET https://tu-app.vercel.app/api/health`.
 3. Detén el bot local antes de registrar el webhook. Usa el mismo `TELEGRAM_WEBHOOK_SECRET` en tu `.env` local y en Vercel:
    ```bash

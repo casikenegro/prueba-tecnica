@@ -299,6 +299,7 @@ export class WebContextLoader {
   private readonly timeoutMs: number;
   private readonly fetchImpl: typeof fetch;
   private readonly cache = new Map<string, { doc: WebDocument; expiresAt: number }>();
+  private readonly pending = new Map<string, Promise<WebDocument>>();
 
   constructor(options: WebContextLoaderOptions) {
     this.defaultUrl = options.defaultUrl;
@@ -328,6 +329,18 @@ export class WebContextLoader {
       return cached.doc;
     }
 
+    const existing = this.pending.get(targetUrl);
+    if (existing) return existing;
+    const download = this.download(targetUrl);
+    this.pending.set(targetUrl, download);
+    try {
+      return await download;
+    } finally {
+      this.pending.delete(targetUrl);
+    }
+  }
+
+  private async download(targetUrl: string): Promise<WebDocument> {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), this.timeoutMs);
 
@@ -357,7 +370,7 @@ export class WebContextLoader {
 
       this.cache.set(targetUrl, {
         doc,
-        expiresAt: now + this.cacheTtlMs,
+        expiresAt: Date.now() + this.cacheTtlMs,
       });
 
       return doc;
