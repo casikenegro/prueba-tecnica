@@ -24,6 +24,8 @@ El reto requiere generar por API tres piezas de una marca ficticia. Se eligió F
 
 ## Correcciones aplicadas
 
+- El CLI acepta `--title` para solicitar un titular visible y `--theme` para orientar la escena. Cada valor admite hasta 100 caracteres y queda registrado en el manifiesto. La terminal muestra la ruta completa de cada imagen. La ortografía del titular depende del modelo.
+
 - El cliente hace hasta tres intentos dentro del mismo límite de 90 segundos ante HTTP 408, 429, 500, 502, 503 y 504. Usa una espera breve y respeta un `Retry-After` numérico de hasta 5 segundos. Si el proveedor pide más tiempo, devuelve el error.
 - Los fallos incluyen los códigos numéricos de Cloudflare y el identificador CF-Ray cuando están disponibles. Los HTTP 400 se reportan sin reintento automático. La causa del fallo intermitente observado sigue sin confirmarse.
 

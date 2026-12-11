@@ -14,6 +14,8 @@ interface CliArgs {
   brand: string;
   tagline: string;
   description: string;
+  title?: string;
+  theme?: string;
   formats: AspectRatio[];
   outDir: string;
   model?: string;
@@ -42,6 +44,14 @@ function parseFormats(raw: string): AspectRatio[] {
   return Array.from(new Set(parsed)) as AspectRatio[];
 }
 
+function readCreativeText(flag: string, value?: string): string {
+  const text = value?.trim();
+  if (!text || text.startsWith('--') || Array.from(text).length > 100) {
+    throw new Error(`${flag} requiere un texto de 1 a 100 caracteres.`);
+  }
+  return text;
+}
+
 function parseArgs(argv: string[]): CliArgs {
   const args: CliArgs = {
     brand: DEFAULT_BRAND_BRIEF.name,
@@ -59,6 +69,8 @@ function parseArgs(argv: string[]): CliArgs {
       args.help = true;
     } else if (token === '--dry-run') {
       args.dryRun = true;
+    } else if (token === '--title' || token === '--theme') {
+      args[token === '--title' ? 'title' : 'theme'] = readCreativeText(token, argv[++i]);
     } else if (token === '--brand' && argv[i + 1]) {
       args.brand = argv[++i]!;
     } else if (token === '--tagline' && argv[i + 1]) {
@@ -90,6 +102,8 @@ Opciones:
   --brand <nombre>          Nombre de la marca o producto (default: "${DEFAULT_BRAND_BRIEF.name}")
   --tagline <frase>         Eslogan de campaña
   --description <texto>     Descripción visual del producto
+  --title <texto>           Titular solicitado dentro de la imagen (máximo 100 caracteres)
+  --theme <texto>           Tema que guía la escena y la paleta (máximo 100 caracteres)
   --formats <lista>         Formatos separados por coma: 1:1,16:9,9:16 (default: todos)
   --out <carpeta>           Directorio de salida (default: ./output/promo)
   --model <modelo>          Usa Gemini con el modelo indicado en lugar de FLUX
@@ -110,6 +124,8 @@ async function main(): Promise<void> {
     name: cli.brand,
     tagline: cli.tagline,
     productDescription: cli.description,
+    title: cli.title,
+    theme: cli.theme,
   };
 
   console.log(`\n=== Generador Promocional ${cli.model ? 'Gemini' : 'FLUX'} ===`);
@@ -144,6 +160,9 @@ async function main(): Promise<void> {
 
   console.log('\n=== Resumen ===');
   console.log(`Generadas: ${manifest.pieces.length}/${cli.formats.length}`);
+  for (const piece of manifest.pieces) {
+    console.log(`Imagen ${piece.aspectRatio}: ${piece.filePath}`);
+  }
   console.log(`Manifest:  ${path.join(manifest.outputDir, 'manifest.json')}`);
 
   if (manifest.failures.length > 0) {

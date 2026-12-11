@@ -67,6 +67,9 @@ npm run generate:images -- --dry-run
 
 # Personalizar marca o formatos
 npm run generate:images -- --brand "PulseFlow" --tagline "Tu día bajo control" --formats 1:1,16:9,9:16
+
+# Solicitar un titular visible y un tema de hasta 100 caracteres cada uno
+npm run generate:images -- --formats 1:1 --title "El sabor de diciembre" --theme "Navidad minimalista" --out output/promo-demo
 ```
 
 **Salida generada (`output/promo/`):**

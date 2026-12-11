@@ -5,6 +5,8 @@ export interface BrandBrief {
   tagline: string;
   productDescription: string;
   visualStyle: string;
+  title?: string;
+  theme?: string;
 }
 
 export interface PromoPieceSpec {
@@ -60,6 +62,8 @@ export function buildPromoPrompt(
     `Formato y canal: ${aspectRatio} — ${spec.channel}.`,
     `Dirección de composición: ${spec.compositionGuidance}`,
     `Estilo visual: ${brief.visualStyle}.`,
+    ...(brief.theme ? [`Tema principal: ${brief.theme}. Adapta la escena, la paleta y la iluminación a este tema y conserva la proporción y el producto principal.`] : []),
+    ...(brief.title ? [`Incluye como titular visible, legible y con la ortografía exacta: ${JSON.stringify(brief.title)}.`] : []),
     'No incluyas párrafos de texto ni precios; si aparece branding en el empaque, que sea minimalista y limpio.',
   ].join('\n');
 }
