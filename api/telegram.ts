@@ -14,9 +14,9 @@ function getWebhookHandler(): (request: Request) => Promise<Response> {
   const geminiConfig = getGeminiConfig();
   const botConfig = getBotConfig();
 
-  const redisUrl = process.env.UPSTASH_REDIS_REST_URL?.trim();
-  const redisToken = process.env.UPSTASH_REDIS_REST_TOKEN?.trim();
-  if (!redisUrl || !redisToken) throw new Error('Configura UPSTASH_REDIS_REST_URL y UPSTASH_REDIS_REST_TOKEN.');
+  const redisUrl = process.env.UPSTASH_REDIS_REST_URL?.trim() || process.env.KV_REST_API_URL?.trim();
+  const redisToken = process.env.UPSTASH_REDIS_REST_TOKEN?.trim() || process.env.KV_REST_API_TOKEN?.trim();
+  if (!redisUrl || !redisToken) throw new Error('Configura las credenciales REST de Redis.');
 
   const gemini = new GeminiClient({ ...geminiConfig, timeoutMs: Math.min(geminiConfig.timeoutMs, 12_000) });
   const webLoader = new WebContextLoader({

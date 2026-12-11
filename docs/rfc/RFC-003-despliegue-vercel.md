@@ -26,6 +26,8 @@ La demo local funciona por polling. El despliegue en Vercel usa un webhook para 
 
 ## Correcciones aplicadas
 
+- La integración de Upstash desde Vercel Marketplace proporciona `KV_REST_API_URL` y `KV_REST_API_TOKEN`. El webhook acepta esos nombres o las variables `UPSTASH_REDIS_REST_*` de la configuración manual.
+
 - [RedisSessionStore](../../src/bot/redis-session-store.ts) conserva cada sesión bajo una clave que incluye el ID del bot y el chat. Las escrituras atómicas limitan el historial y renuevan el TTL. Usa un bot o base separados para las pruebas si quieres aislar sus conversaciones.
 - El webhook espera hasta 55 segundos. El agente tiene un presupuesto de 38 segundos que cancela llamadas a Gemini, con un máximo de 12 segundos por solicitud a Gemini, 8 segundos por descarga web y 3 segundos por llamada a Redis.
 - Las pruebas locales verifican el contrato de la llamada REST con respuestas simuladas. Queda pendiente repetir el flujo en Vercel con Redis real y comprobar que el historial sobreviva a un redespliegue.
